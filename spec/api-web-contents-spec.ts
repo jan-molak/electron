@@ -548,7 +548,9 @@ describe('webContents module', () => {
     it('fails if loadURL is called inside did-start-loading', (done) => {
       w.webContents.once('did-fail-load', (_event, _errorCode, _errorDescription, validatedURL) => {
         expect(validatedURL).to.contain('blank.html');
-        done();
+        // Wait for the secondary navigation to finish before exiting,
+        // otherwise afterEach may destroy the window mid-navigation.
+        w.webContents.once('did-stop-loading', () => done());
       });
 
       w.webContents.once('did-start-loading', () => {
@@ -561,7 +563,9 @@ describe('webContents module', () => {
     it('fails if loadurl is called after the navigation is ready to commit', (done) => {
       w.webContents.once('did-fail-load', (_event, _errorCode, _errorDescription, validatedURL) => {
         expect(validatedURL).to.contain('blank.html');
-        done();
+        // Wait for the secondary navigation to finish before exiting,
+        // otherwise afterEach may destroy the window mid-navigation.
+        w.webContents.once('did-stop-loading', () => done());
       });
 
       // @ts-expect-error internal-only event.
@@ -588,7 +592,9 @@ describe('webContents module', () => {
       w.webContents.once('did-fail-load', (_event, _errorCode, _errorDescription, validatedURL) => {
         expect(validatedURL).to.contain('blank.html');
         server.close();
-        done();
+        // Wait for the secondary navigation to finish before exiting,
+        // otherwise afterEach may destroy the window mid-navigation.
+        w.webContents.once('did-stop-loading', () => done());
       });
 
       listen(server)
